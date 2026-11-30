@@ -2,6 +2,22 @@
 
 A mobile application for tracking ARBA/DSISIC procedures and related documents. It helps registered users follow administrative case status changes without manually checking the portal each time.
 
+## Synchronization workflow
+
+```mermaid
+flowchart TD
+    A[User requests synchronization] --> B[Headless request flow]
+    B --> C{Response can be processed?}
+    C -->|Yes| D[Parse procedure records]
+    C -->|Fallback needed| E[WebView adapter]
+    E --> D
+    D --> F[Update local SQLite records]
+    F --> G[Record status changes]
+    G --> H[Dashboard and update history]
+```
+
+This diagram documents the synchronization design. Native app screenshots are not included yet; reproducing device-specific behavior requires an Android or iOS development environment. Retrieving real procedures also requires an authorized external account.
+
 ## Features
 
 - Sign in with ARBA credentials, stored on the device using Expo SecureStore.
@@ -42,6 +58,18 @@ The project also includes a parser verification script:
 ```sh
 npm run verify:dsisic-parser
 ```
+
+## Verification
+
+From `mobile/`, run the existing fixture check:
+
+```sh
+npm run verify:dsisic-parser
+```
+
+It checks sample success, login/session errors, server errors, and responses without procedure JSON. The script contains its own extraction helper; it is a fixture sanity check, not an integration test of the production TypeScript parser or live ARBA authentication.
+
+On a dedicated device or test profile, also verify synchronization, offline access to cached records, filters, and the inactivity lock. Use an authorized account for external services and avoid including personal procedure data in screenshots.
 
 ## Project structure
 
